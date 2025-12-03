@@ -1,0 +1,14 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Local env & logs
+venv/
+*.log
+
+# Sensitive config (use environment variables instead)
+config.json
+
+# OS/IDE
+.DS_Store
+Thumbs.db

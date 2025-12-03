@@ -1,0 +1,10 @@
+{
+  "servers": [
+    "ws://127.0.0.1:8891/ws"
+  ],
+  "api_key": "<通过环境变量 SILICONFLOW_API_KEY 配置>",
+  "model_name": "Qwen/Qwen2.5-7B-Instruct",
+  "api_url": "https://api.siliconflow.cn/v1",
+  "weather_api_url": "https://api.openweathermap.org/data/2.5",
+  "weather_api_key": "<通过环境变量 WEATHER_API_KEY 配置>"
+}

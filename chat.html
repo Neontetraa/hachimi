@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>基米聊天室 - 群聊</title>
+  <style>
+    :root { --bg:#f5f6fa; --card:#ffffff; --brand:#3C8EFF; --text:#333; --muted:#666; --danger:#e74c3c; --ok:#2ecc71; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, PingFang SC, "Microsoft YaHei"; background:var(--bg); color:var(--text); display:flex; }
+    .layout { width:100%; display:flex; flex-direction:column; height:100vh; }
+    .topbar { height:56px; background:var(--card); box-shadow:0 4px 12px rgba(0,0,0,0.06); display:flex; align-items:center; justify-content:space-between; padding:0 16px; }
+    .room { display:flex; align-items:center; gap:10px; }
+    .avatar { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg, #3C8EFF, #7fb3ff); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; }
+    .room-name { font-weight:700; }
+    .state { font-size:12px; color:var(--muted); }
+    .actions { display:flex; gap:8px; }
+    .btn { height:32px; padding:0 14px; border:none; border-radius:8px; background:var(--brand); color:#fff; font-weight:600; cursor:pointer; }
+    .btn.secondary { background:#eef4ff; color:#2f6feb; }
+    .btn.danger { background:var(--danger); }
+    .main { flex:1; display:flex; height:calc(100vh - 56px); }
+    .sidebar { width:260px; background:var(--card); border-right:1px solid #e9edf3; display:flex; flex-direction:column; }
+    .sidebar .section-title { padding:12px 12px 8px; font-size:12px; color:var(--muted); }
+    .members { padding:8px 12px; display:grid; gap:8px; }
+    .member { display:flex; align-items:center; gap:8px; }
+    .member .mini { width:26px; height:26px; border-radius:50%; background:#f0f5ff; color:#2f6feb; display:flex; align-items:center; justify-content:center; font-weight:700; }
+    .chat { flex:1; display:flex; flex-direction:column; }
+    .messages { flex:1; overflow:auto; padding:16px; }
+    .message { display:flex; gap:10px; margin-bottom:14px; }
+    .msg-avatar { width:34px; height:34px; border-radius:50%; background:#eef4ff; color:#2f6feb; display:flex; align-items:center; justify-content:center; font-weight:700; }
+    .bubble { max-width:70%; padding:10px 12px; border-radius:14px; background:#f1f5ff; box-shadow:0 2px 6px rgba(0,0,0,0.04); display:inline-block; white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere; }
+    .mine .bubble { background:#dcf7d9; }
+    .mine { flex-direction:row-reverse; }
+    .meta { font-size:12px; color:#999; margin-top:4px; }
+    .music-card { display:flex; align-items:center; gap:14px; background:#fff; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.06); padding:12px; width:100%; }
+    .music-cover { width:80px; height:80px; border-radius:10px; object-fit:cover; background:linear-gradient(135deg,#3C8EFF,#7fb3ff); }
+    .music-info { display:flex; flex-direction:column; gap:8px; }
+    .music-title { font-weight:700; color:#333; }
+    .music-singer { font-size:12px; color:#666; }
+    .music-audio { width:100%; max-width:100%; }
+    .news-card { display:flex; flex-direction:column; gap:10px; background:#fff; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.06); padding:12px; width:100%; }
+    .news-title { font-size:16px; font-weight:600; color:#222; }
+    .news-player { width:100%; border-radius:10px; background:#000; }
+    .news-meta { font-size:12px; color:#666; }
+    .news-header { font-weight:800; color:#333; }
+    .news-list { display:flex; flex-direction:column; gap:8px; }
+    .news-item { display:flex; align-items:center; gap:10px; padding:8px; border-radius:10px; background:#f8faff; }
+    .news-index { min-width:28px; height:28px; border-radius:8px; background:#eef4ff; color:#2f6feb; font-weight:700; display:flex; align-items:center; justify-content:center; }
+    .news-main { display:flex; flex-direction:column; gap:4px; }
+    .news-title { font-weight:700; color:#333; }
+    .news-hot { font-size:12px; color:#666; }
+    .news-tip { font-size:12px; color:#666; }
+    .news-meta { font-size:12px; color:#666; }
+    .news-link { color:#2f6feb; text-decoration:none; font-weight:600; }
+    .news-link:hover { text-decoration:underline; }
+    .news-detail { display:flex; flex-direction:column; gap:8px; }
+    .news-actions { display:flex; gap:10px; align-items:center; }
+    .video-card { display:flex; flex-direction:column; gap:10px; background:#fff; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.06); padding:12px; width:100%; }
+    .video-title { font-size:16px; font-weight:600; color:#222; }
+    .video-player { width:100%; border-radius:10px; background:#000; }
+    .video-meta { font-size:12px; color:#666; }
+    .composer { border-top:1px solid #e9edf3; background:var(--card); padding:12px; display:flex; flex-direction:column; gap:10px; align-items:stretch; }
+    .composer .tools { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:4px; }
+    .tool { height:28px; padding:0 10px; border-radius:6px; background:#eef3ff; color:#2f6feb; display:flex; align-items:center; justify-content:center; font-size:12px; cursor:pointer; }
+    .tool.disabled { opacity:.6; cursor:not-allowed; }
+    .emoji-bar { display:flex; justify-content:flex-start; align-items:center; }
+    .emoji-btn { height:28px; padding:0 10px; border:none; border-radius:6px; background:#eef3ff; color:#2f6feb; font-size:12px; cursor:pointer; }
+    .emoji-panel { display:none; background:#ffffff; border:1px solid #e9edf3; border-radius:10px; padding:8px; box-shadow:0 6px 16px rgba(0,0,0,0.08); }
+    .emoji-grid { display:flex; flex-wrap:wrap; gap:6px; }
+    .emoji-item { width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:8px; cursor:pointer; }
+    .emoji-item:hover { background:#f3f6ff; }
+    .input-row { display:flex; gap:10px; align-items:center; }
+    .input { flex:1; height:40px; border:1px solid #e2e6ef; border-radius:10px; padding:0 12px; outline:none; }
+    .send { height:40px; padding:0 16px; border:none; border-radius:10px; background:var(--brand); color:#fff; font-weight:600; cursor:pointer; }
+    .toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:#222; color:#fff; padding:8px 12px; border-radius:999px; font-size:12px; opacity:0; pointer-events:none; transition:opacity .2s; }
+    .toast.show { opacity:0.92; }
+    @media (max-width:900px){ .sidebar{ display:none; } .bubble{ max-width:88%; } }
+  </style>
+<script src="./plugins.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <div class="topbar">
+      <div class="room">
+        <div class="avatar">JM</div>
+        <div>
+          <div class="room-name">基米聊天室 · 群聊房间</div>
+          <div class="state" id="state">未连接</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn secondary" id="historyBtn">历史记录</button>
+        <button class="btn danger" id="logoutBtn">退出</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <aside class="sidebar">
+        <div class="search"><input id="sideSearch" type="text" placeholder="搜索群组或人..." /></div>
+        <div class="section-title">在线成员</div>
+        <div id="members" class="members"></div>
+      </aside>
+
+      <section class="chat">
+        <div id="messages" class="messages">
+          <div class="day-divider"><div class="day-pill">今天</div></div>
+        </div>
+        <div class="composer">
+          <div class="toolbox">
+            <div class="panel">
+              <div class="tools">
+                <div class="tool" data-type="@圆头耄耋">@圆头耄耋</div>
+                <div class="tool" data-type="@音乐">@音乐</div>
+                <div class="tool" data-type="@电影">@电影</div>
+                <div class="tool" data-type="@天气">@天气</div>
+                <div class="tool" data-type="@新闻">@新闻</div>
+                <div class="tool" data-type="@小视频">@小视频</div>
+              </div>
+              <div class="emoji-bar">
+                <button id="emojiToggle" class="emoji-btn">😀 表情</button>
+              </div>
+              <div id="emojiPanel" class="emoji-panel"></div>
+            </div>
+          </div>
+          <div class="input-row">
+            <button id="moreToggle" class="toolbox-toggle">…</button>
+            <input id="input" class="input" type="text" placeholder="输入消息，支持通用emoji，例如：😀，也可输入@功能关键词" />
+            <button id="send" class="send"></button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const toast = (msg)=>{ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 1800); };
+
+    const nickname = sessionStorage.getItem('jm_nickname');
+    const server = sessionStorage.getItem('jm_server');
+    const stateEl = document.getElementById('state');
+    const messagesEl = document.getElementById('messages');
+    const membersEl = document.getElementById('members');
+    let backendBase = '';
+    try{
+      if(server){ const u = new URL(server); backendBase = (u.protocol === 'wss:' ? 'https://' : 'http://') + u.host; }
+    }catch{}
+    let latestNewsList = null;
+    let latestNewsTs = 0;
+
+    if(!nickname || !server){ toast('请先登录'); location.href = './login.html'; }
+
+    document.querySelectorAll('.tool').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        const t = el.getAttribute('data-type');
+        const input = document.getElementById('input');
+        input.value = `${t} `;
+        input.focus();
+        if(t === '@圆头耄耄'){
+          toast('请输入问题并按回车，圆头耄耋会通过 AI 流式回答');
+        } else if(t === '@天气'){
+          toast('请输入“@天气 城市名”，将调用天气接口');
+        } else if(t === '@音乐'){
+          toast('请输入“@音乐 歌名”，将拉取可播放音乐源');
+        } else if(t === '@新闻'){
+          toast('请输入“@新闻”，将展示热榜前20条；随后发送数字 1-20 查看详情');
+        } else if(t === '@小视频'){
+          toast('用法：输入“@小视频”随机推送，或“@小视频 空格+皮皮虾分享链接”解析指定视频');
+        } else {
+          toast(`${t} 功能接口预留，当前返回占位响应`);
+        }
+      });
+    });
+
+    const emojiList = ['😀','😃','😄','😁','😆','😅','😊','🙂','😉','😍','😘','😛','😜','🤣','🤗','🤔','😎','😢','😭','😡','😴','👍','👎','🙌','👏'];
+    const emojiPanel = document.getElementById('emojiPanel');
+    const emojiToggle = document.getElementById('emojiToggle');
+    const inputEl = document.getElementById('input');
+    function renderEmojis(){
+      const grid = document.createElement('div');
+      grid.className = 'emoji-grid';
+      emojiList.forEach(e=>{
+        const item = document.createElement('div');
+        item.className = 'emoji-item';
+        item.textContent = e;
+        item.title = e;
+        item.addEventListener('click', ()=>{ insertAtCursor(inputEl, e); inputEl.focus(); });
+        grid.appendChild(item);
+      });
+      emojiPanel.innerHTML = '';
+      emojiPanel.appendChild(grid);
+    }
+    renderEmojis();
+    emojiToggle.addEventListener('click', ()=>{ const show = emojiPanel.style.display !== 'block'; emojiPanel.style.display = show ? 'block' : 'none'; });
+    document.addEventListener('click', (e)=>{ if(!emojiPanel.contains(e.target) && e.target !== emojiToggle){ emojiPanel.style.display = 'none'; } });
+    function insertAtCursor(input, text){ const start = input.selectionStart ?? input.value.length; const end = input.selectionEnd ?? input.value.length; const before = input.value.slice(0, start); const after = input.value.slice(end); input.value = before + text + after; const pos = start + text.length; input.setSelectionRange(pos, pos); }
+
+    document.getElementById('historyBtn').addEventListener('click', ()=>{ toast('历史记录功能正在建设中'); });
+    document.getElementById('logoutBtn').addEventListener('click', ()=>{ sessionStorage.removeItem('jm_nickname'); sessionStorage.removeItem('jm_server'); location.href = './login.html'; });
+
+    let ws; let reconnectTimer = null; let reconnectAttempts = 0; let isConnecting = false;
+    const scheduleReconnect = ()=>{ if(reconnectTimer || isConnecting) return; if(!navigator.onLine){ toast('当前离线，待网络恢复后将自动重连'); return; } const delay = Math.min(15000, 1000 * Math.pow(2, reconnectAttempts)); reconnectTimer = setTimeout(()=>{ reconnectTimer=null; reconnectAttempts++; connect(); }, delay); stateEl.textContent = '未连接'; toast(`尝试重连（第 ${reconnectAttempts+1} 次）约 ${Math.round(delay/1000)} 秒后`); };
+    const clearReconnect = ()=>{ if(reconnectTimer){ clearTimeout(reconnectTimer); reconnectTimer=null; } reconnectAttempts=0; };
+    window.addEventListener('online', ()=>{ toast('网络已恢复，正在重连'); clearReconnect(); scheduleReconnect(); });
+    window.addEventListener('offline', ()=>{ stateEl.textContent='未连接'; toast('网络断开，功能受限'); });
+    const connect = ()=>{ if(isConnecting) return; isConnecting = true; try{ ws = new WebSocket(server); }catch(e){ isConnecting = false; toast('连接创建失败'); scheduleReconnect(); return; }
+      ws.addEventListener('open', ()=>{ isConnecting = false; clearReconnect(); stateEl.textContent = '已连接'; toast('已连接到服务器'); try{ ws.send(JSON.stringify({type:'join', nick:nickname})); }catch{} });
+      ws.addEventListener('message', (ev)=>{ let data; try{ data = JSON.parse(ev.data); }catch(e){ data = {type:'text', nick:'系统', msg: ev.data}; } if(data.type === 'members'){ membersEl.innerHTML = ''; (data.list||[]).forEach(n=>{ const row = document.createElement('div'); row.className = 'member'; row.innerHTML = `<div class="mini">${n.slice(0,2).toUpperCase()}</div><div>${n}</div>`; membersEl.appendChild(row); }); } else if(data.type === 'text') { appendMessage(data.nick, data.msg, data.nick===nickname); } else if(data.type === 'system'){ appendMessage('系统', data.msg, false); } });
+      ws.addEventListener('close', ()=>{ isConnecting=false; stateEl.textContent='未连接'; toast('连接关闭'); scheduleReconnect(); });
+      ws.addEventListener('error', ()=>{ isConnecting=false; stateEl.textContent='未连接'; toast('连接异常'); scheduleReconnect(); }); };
+
+    const appendMessage = (nick, msg, mine=false)=>{ const item = document.createElement('div'); item.className = 'message' + (mine? ' mine':''); const initials = (nick||'??').slice(0,2).toUpperCase(); item.innerHTML = `<div class="msg-avatar">${initials}</div><div><div class="bubble">${escapeHtml(msg)}</div><div class="meta">${nick} · ${new Date().toLocaleTimeString()}</div></div>`; messagesEl.appendChild(item); messagesEl.scrollTop = messagesEl.scrollHeight; };
+    const escapeHtml = (s)=> s.replace(/[&<>]/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[ch]));
+    document.getElementById('send').addEventListener('click', sendMsg);
+    document.getElementById('input').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ sendMsg(); } });
+
+    function sendMsg(){ const input = document.getElementById('input'); const text = input.value.trim(); if(!text){ return; } const aiPrefixes = ['@圆头耄耄','@圆头耄耋']; if(aiPrefixes.some(p=> text.startsWith(p))){ const prefix = aiPrefixes.find(p=> text.startsWith(p)); const q = text.slice(prefix.length).trim(); appendMessage(nickname, text, true); if(ws && ws.readyState===WebSocket.OPEN){ ws.send(JSON.stringify({type:'text', nick:nickname, msg:text})); } JMPlugins.sseAi(backendBase, messagesEl, toast, q || text); input.value=''; return; }
+      if(text.startsWith('@天气')){ const q = text.slice('@天气'.length).trim(); if(!q){ toast('请输入城市名，例如：@天气 北京'); return; } appendMessage(nickname, text, true); if(ws && ws.readyState===WebSocket.OPEN){ ws.send(JSON.stringify({type:'text', nick:nickname, msg:text})); } fetchWeather(q); input.value=''; return; }
+      if(text.startsWith('@电影')){ const m = text.match(/^@电影\s+(https?:\/\/\S+)/); const url = m ? m[1] : undefined; if(!url){ toast('请输入播放页链接，例如：@电影 https://www.iqiyi.com/xxx'); return; } appendMessage(nickname, text, true); if(ws && ws.readyState===WebSocket.OPEN){ ws.send(JSON.stringify({type:'text', nick:nickname, msg:text})); } fetchMovie(url); input.value=''; return; }
+      if(text.startsWith('@音乐')){ const q = text.slice('@音乐'.length).trim(); if(!q){ toast('请输入歌名，例如：@音乐 稻香'); return; } appendMessage(nickname, text, true); if(ws && ws.readyState===WebSocket.OPEN){ ws.send(JSON.stringify({type:'text', nick:nickname, msg:text})); } fetchMusic(q, messagesEl, toast, escapeHtml); input.value=''; return; }
+      if(text.startsWith('@新闻')){ appendMessage(nickname, text, true); if(ws && ws.readyState===WebSocket.OPEN){ ws.send(JSON.stringify({type:'text', nick:nickname, msg:text})); } fetchNews(); input.value=''; return; }
+      if(text.startsWith('@小视频')){ const m = text.match(/^@小视频\s+(https?:\/\/\S+)/); const url = m ? m[1] : undefined; fetchShortVideo(url); return; }
+      const numSel = text.match(/^(?:[1-9]|1\d|20)$/); if(numSel && latestNewsList && latestNewsList.length && (Date.now() - latestNewsTs) <= 10*60*1000){ appendMessage(nickname, text, true); if(ws && ws.readyState===WebSocket.OPEN){ ws.send(JSON.stringify({type:'text', nick:nickname, msg:text})); } showNewsDetail(parseInt(numSel[0],10)); input.value=''; return; }
+      if(ws && ws.readyState===WebSocket.OPEN){ ws.send(JSON.stringify({type:'text', nick:nickname, msg:text})); input.value=''; }else{ toast('尚未连接服务器'); }
+    }
+  </script>
+</body>
+</html>

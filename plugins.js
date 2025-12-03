@@ -191,3 +191,16 @@
 
   global.JMPlugins = JMPlugins;
 })(window);
+ (function(global){
+  const JMPlugins = global.JMPlugins || (global.JMPlugins = {});
+  function escapeHtml(s){ return String(s).replace(/[&<>]/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[ch])); }
+  function getToast(){ return function(msg){ const t=document.getElementById('toast'); if(t){ t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 1800); } }; }
+  function getMessagesEl(){ return document.getElementById('messages'); }
+  function getBackendBase(){ const server = sessionStorage.getItem('jm_server'); try{ if(server){ const u = new URL(server); return (u.protocol === 'wss:' ? 'https://' : 'http://') + u.host; } }catch{} return ''; }
+  global.fetchWeather = function(city){ JMPlugins.fetchWeather && JMPlugins.fetchWeather(city, getMessagesEl(), getBackendBase(), getToast()); };
+  global.fetchMusic = function(keyword){ JMPlugins.fetchMusic && JMPlugins.fetchMusic(keyword, getMessagesEl(), getToast(), escapeHtml); };
+  global.fetchNews = function(){ JMPlugins.fetchNews && JMPlugins.fetchNews(getMessagesEl(), getToast(), escapeHtml); };
+  global.showNewsDetail = function(index){ JMPlugins.showNewsDetail && JMPlugins.showNewsDetail(index, getMessagesEl(), escapeHtml); };
+  global.fetchShortVideo = function(url){ JMPlugins.fetchShortVideo && JMPlugins.fetchShortVideo(url, getMessagesEl(), getToast(), escapeHtml); };
+  global.fetchMovie = function(url){ JMPlugins.fetchMovie && JMPlugins.fetchMovie(url, getMessagesEl()); };
+})(window);
